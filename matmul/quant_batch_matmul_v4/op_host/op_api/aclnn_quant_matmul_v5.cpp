@@ -785,7 +785,11 @@ static aclnnStatus PreMatmulCalcProcess(TupleInput &inputTensors, TupleQuant &qu
     CHECK_RET(CheckInputExistence(inputTensors, quantTensors, out, isA8W4), ACLNN_ERR_PARAM_NULLPTR);
 
     bool tempTransposeValue = false;
+    OP_LOGD("Debug*** PreMatmul before TensorContiguousProcess x1: transposeX1=%d",
+            static_cast<int>(transposeX1));
     CHECK_RET(TensorContiguousProcess(x1, transposeX1, executor), ACLNN_ERR_INNER_NULLPTR);
+    OP_LOGD("Debug*** PreMatmul after TensorContiguousProcess x1: transposeX1=%d",
+            static_cast<int>(transposeX1));
     if (x1Scale != nullptr) {
         if (IsMicroScaling(x1Scale, x2Scale) && (IsFp4Input(x1, x2) || IsFp8Input(x1, x2) || isA8W4Float(x1, x2))) {
             CHECK_RET(MxScaleContiguousProcess(x1Scale, executor), ACLNN_ERR_INNER_NULLPTR);
@@ -875,6 +879,8 @@ static aclnnStatus aclnnQuantMatmulGetWorkspaceSizeCommonProcess(TupleInput &inp
     int64_t interfaceType = std::get<INDEX_INTERFACE_TYPE_IN_QUANT_TUPLE>(quantTensors);
     bool &transposeX1 = std::get<INDEX_X1_IN_INPUT_TUPLE>(boolsTrans);
     bool &transposeX2 = std::get<INDEX_X2_IN_INPUT_TUPLE>(boolsTrans);
+    OP_LOGD("Debug*** V5 before PreMatmulCalcProcess: transposeX1=%d, transposeX2=%d",
+            static_cast<int>(transposeX1), static_cast<int>(transposeX2));
     bool isA8W4 = false;
     bool isA8W4F = isA8W4Float(x1, x2);
     if (isA8W4F) {
@@ -921,6 +927,9 @@ static aclnnStatus aclnnQuantMatmulGetWorkspaceSizeCommonProcess(TupleInput &inp
     int64_t groupSizeReal = groupSize;
     if (!isA8W4) {
         QuantMatmulChecker qmmV3Checker(inputTensors, quantTensors, boolsTrans, out);
+        OP_LOGD("Debug*** V5 before V3 Checker: transposeX1=%d, transposeX2=%d",
+                static_cast<int>(std::get<INDEX_X1_IN_INPUT_TUPLE>(boolsTrans)),
+                static_cast<int>(std::get<INDEX_X2_IN_INPUT_TUPLE>(boolsTrans)));
         qmmV3Checker.Init();
         CHECK_RET(qmmV3Checker.InferGroupSize(groupSizeReal), ACLNN_ERR_PARAM_INVALID);
         OP_LOGD("Infer groupSize success. groupSize: %ld.",
