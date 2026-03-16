@@ -61,7 +61,7 @@ constexpr int64_t CUBE_ELEM_FP8 = 8192;
 constexpr int64_t VF_RATE_MXA8W4 = 48;
 constexpr int64_t VF_RATE_FPA8W4 = 22;
 constexpr int64_t VF_MASK_SIZE = 32;
-constexpr int64_t NZ_BASIC_BLOCK_ALIGN_SIZE = 64;
+constexpr int64_t NZ_BASIC_BLOCK_ALIGN_SIZE = 32;
 constexpr int64_t NZ_SINGLE_N_ALIGN_SIZE = 32;
 constexpr int64_t BYTE_SIZE = 8;
 constexpr int64_t SCALE_FACTOR_MAX = 2;
@@ -184,6 +184,8 @@ protected:
     void UpdateL1ParamWithScaleFactor(L1TilingParam& l1TilingParam, int64_t& mte2DataSize, double& mte2Cost, bool& ret, const StepKParam& stepKParams);
     bool CheckL1TilingInvalid(int64_t stepKa, int64_t stepKb, int64_t stepKMax);
     bool GetFinalResult();
+    bool GetFallbackTiling();
+    bool GetFallbackBaseK();
     bool ValidateTilingResult() const;
     void AddOptionalSolution();
     void PrintFinalResult(const BasicBlockParam &param, bool enable) const;
